@@ -6,6 +6,7 @@
 static os_list_t ready_queues[MAX_PRIORITIES];
 static uint32_t ready_bitmap;
 static uint32_t total_ready_count;
+static os_tcb_t *current_task;
 
 // Helper to get tcb from its ready_node field
 #define CONTAINER_OF(ptr, type, member) \
@@ -17,6 +18,7 @@ void os_scheduler_init(void) {
     }
     ready_bitmap = 0;
     total_ready_count = 0;
+    current_task = NULL;
 }
 
 void os_scheduler_add(os_tcb_t *tcb) {
@@ -46,6 +48,14 @@ os_tcb_t *os_scheduler_get_next(void) {
     if (node == NULL) return NULL;
     
     return CONTAINER_OF(node, os_tcb_t, ready_node);
+}
+
+os_tcb_t *os_scheduler_current(void) {
+    return current_task;
+}
+
+void os_scheduler_set_current(os_tcb_t *tcb) {
+    current_task = tcb;
 }
 
 uint32_t os_scheduler_ready_count(void) {
