@@ -95,32 +95,22 @@ void os_scheduler_validate(void) {
         bool bit_is_set = (ready_bitmap & (1U << i)) != 0;
 
         // Verify bitmap matches queues
-        if (queue_is_empty && bit_is_set) {
-            while (1); // Trap: Bit set but queue empty
-        }
-        if (!queue_is_empty && !bit_is_set) {
-            while (1); // Trap: Queue not empty but bit clear
-        }
+        OS_ASSERT(!(queue_is_empty && bit_is_set));
+        OS_ASSERT(!(!queue_is_empty && !bit_is_set));
 
         os_list_node_t *node = ready_queues[i].head;
         while (node != NULL) {
             os_tcb_t *task = CONTAINER_OF(node, os_tcb_t, ready_node);
             
             // Verify every task in ready queue is actually READY
-            if (task->state != OS_TASK_READY) {
-                while (1); // Trap: Non-ready task in ready queue
-            }
+            OS_ASSERT(task->state == OS_TASK_READY);
             
             // Verify current task is not in ready queue
-            if (task == current_task) {
-                while (1); // Trap: Current task in ready queue
-            }
+            OS_ASSERT(task != current_task);
 
             // Verify no duplicates
             for (uint32_t j = 0; j < seen_count; j++) {
-                if (seen_tasks[j] == task) {
-                    while (1); // Trap: Task appears multiple times
-                }
+                OS_ASSERT(seen_tasks[j] != task);
             }
             
             if (seen_count < MAX_TASKS) {
@@ -133,8 +123,6 @@ void os_scheduler_validate(void) {
     }
 
     // Verify tracked count matches actual count
-    if (calculated_ready_count != total_ready_count) {
-        while (1); // Trap: Ready count mismatch
-    }
+    OS_ASSERT(calculated_ready_count == total_ready_count);
 }
 #endif

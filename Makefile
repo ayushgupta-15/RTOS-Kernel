@@ -53,7 +53,13 @@ test_mutex: $(BUILD_DIR)/test_mutex
 $(BUILD_DIR)/test_mutex: tests/test_mutex.c src/os_mutex.c src/os_semaphore.c src/os_scheduler.c src/os_task.c src/os_list.c port/posix/port_posix.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $^ -o $@
 
-validate: test_config test_list test_scheduler test_tick test_context test_semaphore test_mutex
+test_queue: $(BUILD_DIR)/test_queue
+	./$(BUILD_DIR)/test_queue
+
+$(BUILD_DIR)/test_queue: tests/test_queue.c src/os_queue.c src/os_semaphore.c src/os_scheduler.c src/os_task.c src/os_list.c port/posix/port_posix.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $^ -o $@
+
+validate: test_config test_list test_scheduler test_tick test_context test_semaphore test_mutex test_queue
 
 clean:
 	rm -rf $(BUILD_DIR)

@@ -50,6 +50,7 @@ void port_create_task(os_tcb_t *tcb) {
 void port_start_scheduler(void) {
     os_tcb_t *next = os_scheduler_get_next();
     if (next != NULL) {
+        os_scheduler_remove(next);
         os_scheduler_set_current(next);
         next->state = OS_TASK_RUNNING;
         
@@ -64,7 +65,6 @@ void port_yield(void) {
     // If the task was RUNNING and yielded cooperatively, it goes back to READY
     if (prev != NULL && prev->state == OS_TASK_RUNNING) {
         prev->state = OS_TASK_READY;
-        os_scheduler_remove(prev);
         os_scheduler_add(prev);
     }
     
@@ -73,6 +73,7 @@ void port_yield(void) {
         return; // Should never happen if idle task exists
     }
     
+    os_scheduler_remove(next);
     os_scheduler_set_current(next);
     next->state = OS_TASK_RUNNING;
     

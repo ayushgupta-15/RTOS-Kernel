@@ -5,6 +5,16 @@
 #include <stddef.h>
 
 // Forward declarations
+#ifdef OS_DEBUG
+#include <stdlib.h>
+#define OS_ASSERT(x) \
+    do { \
+        if (!(x)) abort(); \
+    } while(0)
+#else
+#define OS_ASSERT(x)
+#endif
+
 typedef struct os_tcb os_tcb_t;
 typedef struct os_sem os_sem_t;
 typedef struct os_mutex os_mutex_t;
