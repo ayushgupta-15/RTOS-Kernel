@@ -39,3 +39,17 @@ os_err_t os_task_create(
 void os_task_yield(void) {
     port_yield();
 }
+
+void os_task_block(os_tcb_t *task, os_task_state_t reason) {
+    if (task == NULL) return;
+    if (task->state == OS_TASK_READY || task->state == OS_TASK_RUNNING) {
+        os_scheduler_remove(task);
+    }
+    task->state = reason;
+}
+
+void os_task_unblock(os_tcb_t *task) {
+    if (task == NULL) return;
+    task->state = OS_TASK_READY;
+    os_scheduler_add(task);
+}
