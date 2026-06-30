@@ -14,7 +14,7 @@ CC = arm-none-eabi-gcc
 CFLAGS = -Wall -Wextra -Iinclude -Iport/cortex_m4 -g -mcpu=cortex-m3 -mthumb -O0 -DPORT_CORTEX_M4
 LDFLAGS = -T port/cortex_m4/lm3s6965.ld -nostartfiles
 PORT_SRCS = port/cortex_m4/port_cortex_m4.c port/cortex_m4/startup_arm.s port/cortex_m4/port_cortex_m4_asm.s
-TARGETS = demo_arm
+TARGETS = demo_arm demo1_queue demo2_periodic demo3_mutex
 endif
 
 SRCS = src/os_scheduler.c src/os_task.c src/os_list.c src/os_tick.c src/os_semaphore.c src/os_mutex.c src/os_queue.c src/os_mempool.c src/os_timer.c
@@ -22,9 +22,30 @@ SRCS = src/os_scheduler.c src/os_task.c src/os_list.c src/os_tick.c src/os_semap
 all: $(TARGETS)
 
 demo_arm: $(BUILD_DIR)/demo_arm.elf
+demo1: $(BUILD_DIR)/demo1_queue.elf
+demo2: $(BUILD_DIR)/demo2_periodic.elf
+demo3: $(BUILD_DIR)/demo3_mutex.elf
 
 $(BUILD_DIR)/demo_arm.elf: demo_arm.c $(SRCS) $(PORT_SRCS) | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $^ $(LDFLAGS) -o $@
+
+$(BUILD_DIR)/demo1_queue.elf: demos/demo1_queue.c $(SRCS) $(PORT_SRCS) | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $^ $(LDFLAGS) -o $@
+
+$(BUILD_DIR)/demo2_periodic.elf: demos/demo2_periodic.c $(SRCS) $(PORT_SRCS) | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $^ $(LDFLAGS) -o $@
+
+$(BUILD_DIR)/demo3_mutex.elf: demos/demo3_mutex.c $(SRCS) $(PORT_SRCS) | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $^ $(LDFLAGS) -o $@
+
+run_qemu_demo1: $(BUILD_DIR)/demo1_queue.elf
+	qemu-system-arm -machine lm3s6965evb -nographic -kernel $<
+
+run_qemu_demo2: $(BUILD_DIR)/demo2_periodic.elf
+	qemu-system-arm -machine lm3s6965evb -nographic -kernel $<
+
+run_qemu_demo3: $(BUILD_DIR)/demo3_mutex.elf
+	qemu-system-arm -machine lm3s6965evb -nographic -kernel $<
 
 run_qemu: $(BUILD_DIR)/demo_arm.elf
 	qemu-system-arm -machine lm3s6965evb -nographic -kernel $<
