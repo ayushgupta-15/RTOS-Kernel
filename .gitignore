@@ -1,0 +1,12 @@
+# Build output
+build/
+*.o
+*.a
+*.so
+*.elf
+*.bin
+
+# Editor/OS files
+.DS_Store
+*.swp
+*~
