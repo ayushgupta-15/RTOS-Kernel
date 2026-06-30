@@ -32,7 +32,7 @@ $(BUILD_DIR)/test_scheduler: tests/test_scheduler.c src/os_scheduler.c src/os_ta
 test_tick: $(BUILD_DIR)/test_tick
 	./$(BUILD_DIR)/test_tick
 
-$(BUILD_DIR)/test_tick: tests/test_tick.c src/os_tick.c src/os_scheduler.c src/os_task.c src/os_list.c port/posix/port_posix.c | $(BUILD_DIR)
+$(BUILD_DIR)/test_tick: tests/test_tick.c src/os_tick.c src/os_timer.c src/os_scheduler.c src/os_task.c src/os_list.c port/posix/port_posix.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $^ -o $@
 
 test_context: $(BUILD_DIR)/test_context
@@ -65,7 +65,13 @@ test_mempool: $(BUILD_DIR)/test_mempool
 $(BUILD_DIR)/test_mempool: tests/test_mempool.c src/os_mempool.c src/os_semaphore.c src/os_scheduler.c src/os_task.c src/os_list.c port/posix/port_posix.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $^ -o $@
 
-validate: test_config test_list test_scheduler test_tick test_context test_semaphore test_mutex test_queue test_mempool
+test_timer: $(BUILD_DIR)/test_timer
+	./$(BUILD_DIR)/test_timer
+
+$(BUILD_DIR)/test_timer: tests/test_timer.c src/os_timer.c src/os_tick.c src/os_scheduler.c src/os_task.c src/os_list.c port/posix/port_posix.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $^ -o $@
+
+validate: test_config test_list test_scheduler test_tick test_context test_semaphore test_mutex test_queue test_mempool test_timer
 
 clean:
 	rm -rf $(BUILD_DIR)

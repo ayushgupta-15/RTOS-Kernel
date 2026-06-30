@@ -2,6 +2,7 @@
 #include "os_scheduler.h"
 #include "os_task.h"
 #include <stddef.h>
+#include <string.h>
 
 #ifndef CONTAINER_OF_DELAY
 #define CONTAINER_OF_DELAY(ptr, type, member) \
@@ -89,6 +90,10 @@ os_err_t os_mempool_alloc(os_mempool_t *pool, void **block) {
     
     *block = allocated;
     
+#ifdef OS_DEBUG
+    memset(allocated, 0xCD, pool->block_size);
+#endif
+    
     return OS_OK;
 }
 
@@ -103,6 +108,10 @@ os_err_t os_mempool_free(os_mempool_t *pool, void *block) {
     if (ptr < start || ptr >= end || ((ptr - start) % pool->block_size) != 0) {
         return OS_ERR_INVALID; // Block is invalid or not aligned properly
     }
+    
+#ifdef OS_DEBUG
+    memset(block, 0xEF, pool->block_size);
+#endif
     
     // Push block back onto free list
     void **next_ptr = (void **)block;

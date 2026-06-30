@@ -1,4 +1,5 @@
 #include "os_tick.h"
+#include "os_timer.h"
 #include "os_scheduler.h"
 #include "os_list.h"
 #include "os_task.h"
@@ -14,6 +15,7 @@ static os_list_t delayed_list;
 void os_tick_init(void) {
     system_tick = 0;
     os_list_init(&delayed_list);
+    os_timer_init();
 }
 
 void os_tick_handler(void) {
@@ -33,6 +35,8 @@ void os_tick_handler(void) {
         }
         curr = next;
     }
+    
+    os_timer_tick();
 }
 
 void os_task_delay(os_tcb_t *task, os_tick_t ticks) {
