@@ -14,7 +14,7 @@ static int test_errors = 0;
 
 // Helper to kill a task
 static void kill_self(void) {
-    os_task_block(os_scheduler_current(), OS_TASK_BLOCKED);
+    os_task_block(os_scheduler_current(), OS_TASK_BLOCKED, NULL);
     os_task_yield();
 }
 

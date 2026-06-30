@@ -20,10 +20,12 @@ os_err_t os_task_create(
     tcb->task = task;
     tcb->arg = arg;
     tcb->priority = priority;
+    tcb->original_priority = priority;
     tcb->stack_base = stack;
     tcb->stack_size = stack_size;
     
     tcb->state = OS_TASK_READY;
+    tcb->wait_object = NULL;
     
     tcb->ready_node.next = NULL;
     tcb->ready_node.prev = NULL;
@@ -40,16 +42,18 @@ void os_task_yield(void) {
     port_yield();
 }
 
-void os_task_block(os_tcb_t *task, os_task_state_t reason) {
+void os_task_block(os_tcb_t *task, os_task_state_t reason, void *wait_object) {
     if (task == NULL) return;
-    if (task->state == OS_TASK_READY || task->state == OS_TASK_RUNNING) {
-        os_scheduler_remove(task);
-    }
+    
+    os_scheduler_remove(task);
+    
     task->state = reason;
+    task->wait_object = wait_object;
 }
 
 void os_task_unblock(os_tcb_t *task) {
     if (task == NULL) return;
     task->state = OS_TASK_READY;
+    task->wait_object = NULL;
     os_scheduler_add(task);
 }

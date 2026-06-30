@@ -89,6 +89,7 @@ os_list_node_t *os_list_pop_back(os_list_t *list) {
 
 void os_list_remove(os_list_t *list, os_list_node_t *node) {
     if (list == NULL || node == NULL || list->size == 0) return;
+    if (node->prev == NULL && list->head != node) return;
 
     if (node->prev != NULL) {
         node->prev->next = node->next;

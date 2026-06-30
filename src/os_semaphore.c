@@ -23,7 +23,7 @@ os_err_t os_semaphore_wait(os_semaphore_t *sem) {
     os_tcb_t *current = os_scheduler_current();
     if (current == NULL) return OS_ERR_INVALID;
 
-    os_task_block(current, OS_TASK_BLOCKED);
+    os_task_block(current, OS_TASK_BLOCKED, sem);
     
     // Priority ordered insertion
     os_list_node_t *curr_node = sem->wait_list.head;

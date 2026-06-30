@@ -49,7 +49,7 @@ void os_task_delay(os_tcb_t *task, os_tick_t ticks) {
     // Calculate wake tick
     task->wake_tick = system_tick + ticks;
     
-    os_task_block(task, OS_TASK_BLOCKED);
+    os_task_block(task, OS_TASK_BLOCKED, NULL);
     os_list_push_back(&delayed_list, &task->delay_node);
 }
 

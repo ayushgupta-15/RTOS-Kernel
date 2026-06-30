@@ -14,7 +14,7 @@ os_err_t os_task_create(
     uint32_t stack_size);
 
 void os_task_yield(void);
-void os_task_block(os_tcb_t *task, os_task_state_t reason);
+void os_task_block(os_tcb_t *task, os_task_state_t reason, void *wait_object);
 void os_task_unblock(os_tcb_t *task);
 
 #endif // OS_TASK_H
