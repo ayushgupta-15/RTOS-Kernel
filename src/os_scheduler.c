@@ -8,6 +8,17 @@ static uint32_t ready_bitmap;
 static uint32_t total_ready_count;
 static os_tcb_t *current_task;
 
+static os_tcb_t idle_tcb;
+static os_stack_t idle_stack[256];
+extern void os_task_yield(void);
+
+static void idle_task_func(void *arg) {
+    (void)arg;
+    while (1) {
+        os_task_yield();
+    }
+}
+
 // Helper to get tcb from its ready_node field
 #define CONTAINER_OF(ptr, type, member) \
     ((type *)((char *)(ptr) - offsetof(type, member)))
@@ -19,6 +30,13 @@ void os_scheduler_init(void) {
     ready_bitmap = 0;
     total_ready_count = 0;
     current_task = NULL;
+    
+    extern os_err_t os_task_create(
+        os_tcb_t *tcb, const char *name, os_task_func_t task,
+        void *arg, os_priority_t priority, os_stack_t *stack,
+        uint32_t stack_size);
+        
+    os_task_create(&idle_tcb, "idle", idle_task_func, NULL, 0, idle_stack, sizeof(idle_stack));
 }
 
 void os_scheduler_add(os_tcb_t *tcb) {
@@ -60,4 +78,8 @@ void os_scheduler_set_current(os_tcb_t *tcb) {
 
 uint32_t os_scheduler_ready_count(void) {
     return total_ready_count;
+}
+
+bool os_scheduler_has_ready_tasks(void) {
+    return ready_bitmap != 0;
 }

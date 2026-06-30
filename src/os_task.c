@@ -1,6 +1,7 @@
 #include "os_task.h"
 #include "os_scheduler.h"
 #include "os_config.h"
+#include "port_posix.h"
 
 os_err_t os_task_create(
     os_tcb_t *tcb,
@@ -29,7 +30,12 @@ os_err_t os_task_create(
     tcb->delay_node.next = NULL;
     tcb->delay_node.prev = NULL;
 
+    port_create_task(tcb);
     os_scheduler_add(tcb);
 
     return OS_OK;
+}
+
+void os_task_yield(void) {
+    port_yield();
 }

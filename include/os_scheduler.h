@@ -11,5 +11,6 @@ os_tcb_t *os_scheduler_get_next(void);
 os_tcb_t *os_scheduler_current(void);
 void os_scheduler_set_current(os_tcb_t *tcb);
 uint32_t os_scheduler_ready_count(void);
+bool os_scheduler_has_ready_tasks(void);
 
 #endif // OS_SCHEDULER_H

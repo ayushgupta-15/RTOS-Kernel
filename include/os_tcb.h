@@ -12,6 +12,7 @@ struct os_tcb {
     os_task_state_t state;
     os_stack_t *stack_base;
     uint32_t stack_size;
+    os_stack_t *stack_ptr;
     os_list_node_t ready_node;
     os_list_node_t delay_node;
     os_tick_t wake_tick;

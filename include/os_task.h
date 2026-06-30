@@ -13,4 +13,6 @@ os_err_t os_task_create(
     os_stack_t *stack,
     uint32_t stack_size);
 
+void os_task_yield(void);
+
 #endif // OS_TASK_H

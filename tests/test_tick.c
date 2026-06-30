@@ -31,14 +31,14 @@ int main(void) {
     os_scheduler_init();
     os_tick_init();
     os_tcb_t tcb1;
-    os_stack_t s1[1];
-    os_task_create(&tcb1, "T1", dummy_task, NULL, 5, s1, 1);
+    os_stack_t s1[2048];
+    os_task_create(&tcb1, "T1", dummy_task, NULL, 5, s1, sizeof(s1));
     
     os_task_delay(&tcb1, 5);
     
     int t2_errs = 0;
     if (tcb1.state != OS_TASK_BLOCKED) t2_errs++;
-    if (os_scheduler_ready_count() != 0) t2_errs++;
+    if (os_scheduler_ready_count() != 1) t2_errs++;
     if (os_delay_list_size() != 1) t2_errs++;
 
     for (int i = 0; i < 4; i++) {
@@ -50,7 +50,7 @@ int main(void) {
     os_tick_handler(); // 5th tick
     
     if (tcb1.state != OS_TASK_READY) t2_errs++;
-    if (os_scheduler_ready_count() != 1) t2_errs++;
+    if (os_scheduler_ready_count() != 2) t2_errs++;
     if (os_delay_list_size() != 0) t2_errs++;
 
     if (t2_errs == 0) {
@@ -64,9 +64,9 @@ int main(void) {
     os_scheduler_init();
     os_tick_init();
     os_tcb_t tA, tB;
-    os_stack_t sA[1], sB[1];
-    os_task_create(&tA, "TA", dummy_task, NULL, 5, sA, 1);
-    os_task_create(&tB, "TB", dummy_task, NULL, 5, sB, 1);
+    os_stack_t sA[2048], sB[2048];
+    os_task_create(&tA, "TA", dummy_task, NULL, 5, sA, sizeof(sA));
+    os_task_create(&tB, "TB", dummy_task, NULL, 5, sB, sizeof(sB));
     
     os_task_delay(&tA, 3);
     os_task_delay(&tB, 7);
@@ -88,8 +88,8 @@ int main(void) {
     // Test 4: Simultaneous Wake
     os_scheduler_init();
     os_tick_init();
-    os_task_create(&tA, "TA", dummy_task, NULL, 5, sA, 1);
-    os_task_create(&tB, "TB", dummy_task, NULL, 5, sB, 1);
+    os_task_create(&tA, "TA", dummy_task, NULL, 5, sA, sizeof(sA));
+    os_task_create(&tB, "TB", dummy_task, NULL, 5, sB, sizeof(sB));
     
     os_task_delay(&tA, 5);
     os_task_delay(&tB, 5);
@@ -100,7 +100,7 @@ int main(void) {
     
     os_tick_handler();
     if (tA.state != OS_TASK_READY || tB.state != OS_TASK_READY) t4_errs++;
-    if (os_scheduler_ready_count() != 2) t4_errs++;
+    if (os_scheduler_ready_count() != 3) t4_errs++;
 
     if (t4_errs == 0) {
         printf("PASS: Simultaneous Wake\n\n");
@@ -112,10 +112,10 @@ int main(void) {
     // Test 5: Delay Zero
     os_scheduler_init();
     os_tick_init();
-    os_task_create(&tA, "TA", dummy_task, NULL, 5, sA, 1);
+    os_task_create(&tA, "TA", dummy_task, NULL, 5, sA, sizeof(sA));
     os_task_delay(&tA, 0);
     
-    if (tA.state == OS_TASK_READY && os_scheduler_ready_count() == 1 && os_delay_list_size() == 0) {
+    if (tA.state == OS_TASK_READY && os_scheduler_ready_count() == 2 && os_delay_list_size() == 0) {
         printf("PASS: Delay Zero\n\n");
     } else {
         printf("FAIL: Delay Zero\n\n");
@@ -126,12 +126,12 @@ int main(void) {
     os_scheduler_init();
     os_tick_init();
     os_tcb_t tcbs[200];
-    os_stack_t stacks[200][1];
+    os_stack_t stacks[200][2048];
     os_tick_t expected_wakes[200];
     int t6_errs = 0;
 
     for (int i = 0; i < 200; i++) {
-        os_task_create(&tcbs[i], "R", dummy_task, NULL, 5, stacks[i], 1);
+        os_task_create(&tcbs[i], "R", dummy_task, NULL, 5, stacks[i], sizeof(stacks[i]));
         os_tick_t delay = rand() % 1000 + 1; // 1 to 1000
         expected_wakes[i] = delay;
         os_task_delay(&tcbs[i], delay);
@@ -148,7 +148,7 @@ int main(void) {
         }
     }
     
-    if (os_delay_list_size() != 0 || os_scheduler_ready_count() != 200) t6_errs++;
+    if (os_delay_list_size() != 0 || os_scheduler_ready_count() != 201) t6_errs++;
 
     if (t6_errs == 0) {
         printf("PASS: Random Regression (200)\n");
