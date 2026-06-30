@@ -13,4 +13,8 @@ void os_scheduler_set_current(os_tcb_t *tcb);
 uint32_t os_scheduler_ready_count(void);
 bool os_scheduler_has_ready_tasks(void);
 
+#ifdef OS_DEBUG
+void os_scheduler_validate(void);
+#endif
+
 #endif // OS_SCHEDULER_H

@@ -76,6 +76,10 @@ void port_yield(void) {
     os_scheduler_set_current(next);
     next->state = OS_TASK_RUNNING;
     
+#ifdef OS_DEBUG
+    os_scheduler_validate();
+#endif
+
     if (prev != next) {
         ucontext_t *prev_ctx = (ucontext_t *)prev->stack_ptr;
         ucontext_t *next_ctx = (ucontext_t *)next->stack_ptr;

@@ -83,3 +83,58 @@ uint32_t os_scheduler_ready_count(void) {
 bool os_scheduler_has_ready_tasks(void) {
     return ready_bitmap != 0;
 }
+
+#ifdef OS_DEBUG
+void os_scheduler_validate(void) {
+    os_tcb_t *seen_tasks[MAX_TASKS];
+    uint32_t seen_count = 0;
+    uint32_t calculated_ready_count = 0;
+
+    for (int i = 0; i < MAX_PRIORITIES; i++) {
+        bool queue_is_empty = os_list_is_empty(&ready_queues[i]);
+        bool bit_is_set = (ready_bitmap & (1U << i)) != 0;
+
+        // Verify bitmap matches queues
+        if (queue_is_empty && bit_is_set) {
+            while (1); // Trap: Bit set but queue empty
+        }
+        if (!queue_is_empty && !bit_is_set) {
+            while (1); // Trap: Queue not empty but bit clear
+        }
+
+        os_list_node_t *node = ready_queues[i].head;
+        while (node != NULL) {
+            os_tcb_t *task = CONTAINER_OF(node, os_tcb_t, ready_node);
+            
+            // Verify every task in ready queue is actually READY
+            if (task->state != OS_TASK_READY) {
+                while (1); // Trap: Non-ready task in ready queue
+            }
+            
+            // Verify current task is not in ready queue
+            if (task == current_task) {
+                while (1); // Trap: Current task in ready queue
+            }
+
+            // Verify no duplicates
+            for (uint32_t j = 0; j < seen_count; j++) {
+                if (seen_tasks[j] == task) {
+                    while (1); // Trap: Task appears multiple times
+                }
+            }
+            
+            if (seen_count < MAX_TASKS) {
+                seen_tasks[seen_count++] = task;
+            }
+
+            calculated_ready_count++;
+            node = node->next;
+        }
+    }
+
+    // Verify tracked count matches actual count
+    if (calculated_ready_count != total_ready_count) {
+        while (1); // Trap: Ready count mismatch
+    }
+}
+#endif
