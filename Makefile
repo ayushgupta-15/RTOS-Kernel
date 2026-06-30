@@ -3,7 +3,7 @@ CFLAGS = -Wall -Wextra -Iinclude -g
 
 BUILD_DIR = build
 
-.PHONY: all clean test_config test_list validate
+.PHONY: all clean test_config test_list test_scheduler validate
 
 all:
 	@echo "Please specify a target to build (e.g., make test_config)"
@@ -23,7 +23,13 @@ test_list: $(BUILD_DIR)/test_list
 $(BUILD_DIR)/test_list: tests/test_list.c src/os_list.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $^ -o $@
 
-validate: test_config test_list
+test_scheduler: $(BUILD_DIR)/test_scheduler
+	./$(BUILD_DIR)/test_scheduler
+
+$(BUILD_DIR)/test_scheduler: tests/test_scheduler.c src/os_scheduler.c src/os_task.c src/os_list.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $^ -o $@
+
+validate: test_config test_list test_scheduler
 
 clean:
 	rm -rf $(BUILD_DIR)
