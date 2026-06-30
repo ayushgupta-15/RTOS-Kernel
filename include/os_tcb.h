@@ -14,6 +14,7 @@ struct os_tcb {
     uint32_t stack_size;
     os_list_node_t ready_node;
     os_list_node_t delay_node;
+    os_tick_t wake_tick;
 };
 
 #endif // OS_TCB_H
