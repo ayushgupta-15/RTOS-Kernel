@@ -19,6 +19,9 @@ void port_create_task(struct os_tcb *tcb);
 // Yield the current task (triggers PendSV)
 void port_yield(void);
 
+// Triggers a context switch explicitly
+void port_trigger_context_switch(void);
+
 // Start the scheduler (starts the first task and enables SysTick)
 void port_start_scheduler(void);
 

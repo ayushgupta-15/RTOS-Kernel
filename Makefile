@@ -1,15 +1,33 @@
-CC = gcc
-CFLAGS = -Wall -Wextra -Iinclude -Iport/posix -g
+# RTOS Kernel Makefile
+
+PORT ?= posix
 
 BUILD_DIR = build
 
-.PHONY: all clean test_config test_list test_scheduler test_tick validate
+ifeq ($(PORT),posix)
+CC = gcc
+CFLAGS = -Wall -Wextra -Iinclude -Iport/posix -g
+PORT_SRCS = port/posix/port_posix.c
+TARGETS = validate
+else ifeq ($(PORT),cortex_m4)
+CC = arm-none-eabi-gcc
+CFLAGS = -Wall -Wextra -Iinclude -Iport/cortex_m4 -g -mcpu=cortex-m3 -mthumb -O0 -DPORT_CORTEX_M4
+LDFLAGS = -T port/cortex_m4/lm3s6965.ld -nostartfiles
+PORT_SRCS = port/cortex_m4/port_cortex_m4.c port/cortex_m4/startup_arm.s port/cortex_m4/port_cortex_m4_asm.s
+TARGETS = demo_arm
+endif
 
-all:
-	@echo "Please specify a target to build (e.g., make test_config)"
+SRCS = src/os_scheduler.c src/os_task.c src/os_list.c src/os_tick.c src/os_semaphore.c src/os_mutex.c src/os_queue.c src/os_mempool.c src/os_timer.c
 
-$(BUILD_DIR):
-	mkdir -p $(BUILD_DIR)
+all: $(TARGETS)
+
+demo_arm: $(BUILD_DIR)/demo_arm.elf
+
+$(BUILD_DIR)/demo_arm.elf: demo_arm.c $(SRCS) $(PORT_SRCS) | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $^ $(LDFLAGS) -o $@
+
+run_qemu: $(BUILD_DIR)/demo_arm.elf
+	qemu-system-arm -machine lm3s6965evb -nographic -kernel $<
 
 test_config: $(BUILD_DIR)/test_config
 	./$(BUILD_DIR)/test_config
@@ -73,5 +91,10 @@ $(BUILD_DIR)/test_timer: tests/test_timer.c src/os_timer.c src/os_tick.c src/os_
 
 validate: test_config test_list test_scheduler test_tick test_context test_semaphore test_mutex test_queue test_mempool test_timer
 
+$(BUILD_DIR):
+	mkdir -p $(BUILD_DIR)
+
 clean:
 	rm -rf $(BUILD_DIR)
+
+.PHONY: all clean validate test_config test_list test_scheduler test_tick test_context test_semaphore test_mutex test_queue test_mempool test_timer run_qemu demo_arm

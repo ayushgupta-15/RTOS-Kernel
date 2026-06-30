@@ -70,14 +70,14 @@ void port_create_task(os_tcb_t *tcb) {
     tcb->stack_ptr = (os_stack_t *)stack_top;
 }
 
-void port_yield(void) {
-    // Setting the PendSVSet bit triggers a PendSV exception
-    // The PendSV handler will perform the actual context switch
+void port_trigger_context_switch(void) {
     PORT_NVIC_INT_CTRL_REG = PORT_NVIC_PENDSVSET_BIT;
-    
-    // Barrier instructions to ensure the interrupt is recognized
     __asm volatile("dsb");
     __asm volatile("isb");
+}
+
+void port_yield(void) {
+    port_trigger_context_switch();
 }
 
 void port_setup_systick(void) {
@@ -110,7 +110,18 @@ void SysTick_Handler(void) {
     os_tick_handler();
     
     // Trigger a context switch if a higher priority task woke up
-    port_yield();
+    // os_tick_handler already calls os_task_unblock which might wake a higher priority task.
+    // In our OS, port_yield is usually called inside os_task_unblock if priority > current.
+    // Wait, os_task_unblock currently calls os_task_yield directly if priority > current?
+    // Actually, os_task_unblock doesn't call yield, the caller (e.g. os_tick_handler caller) does.
+    // So we just unconditionally trigger a context switch (or check if current != highest ready).
+    
+    os_tcb_t *current = os_scheduler_current();
+    os_tcb_t *next = os_scheduler_get_next();
+    
+    if (next != NULL && next != current) {
+        port_trigger_context_switch();
+    }
 }
 
 // PendSV Handler (C portion - actually done in asm, but here is the logic it implements)

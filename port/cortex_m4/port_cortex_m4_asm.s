@@ -32,8 +32,8 @@ port_start_first_task:
     msr psp, r0
     
     // Ensure we use PSP for thread mode (CONTROL bit 1 = 1)
-    movs r0, #2
-    msr control, r0
+    movs r1, #2
+    msr control, r1
     isb
     
     // Simulate exception return to pop the rest of the registers

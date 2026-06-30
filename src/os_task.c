@@ -1,7 +1,11 @@
 #include "os_task.h"
 #include "os_scheduler.h"
 #include "os_config.h"
+#ifdef PORT_CORTEX_M4
+#include "port_cortex_m4.h"
+#else
 #include "port_posix.h"
+#endif
 
 os_err_t os_task_create(
     os_tcb_t *tcb,
