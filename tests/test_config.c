@@ -9,10 +9,10 @@ int main(void) {
     printf("RTOS Configuration Tests\n");
     printf("--------------------------------\n\n");
 
-    if (MAX_TASKS > 0) {
-        printf("PASS: MAX_TASKS\n");
+    if (OS_DEBUG_VALIDATE_MAX_TASKS > 0) {
+        printf("PASS: OS_DEBUG_VALIDATE_MAX_TASKS\n");
     } else {
-        printf("FAIL: MAX_TASKS\n");
+        printf("FAIL: OS_DEBUG_VALIDATE_MAX_TASKS\n");
         errors++;
     }
 
@@ -27,7 +27,7 @@ int main(void) {
         // PASS: STACK_SIZE_DEFAULT - (the user didn't ask to print it but maybe they did implicitly?)
         // Actually, the user's expected output doesn't have a print for STACK_SIZE_DEFAULT, but I'll add it or just check it silently.
         // Let's just check it. Or wait, let me look at the user's expected output:
-        // PASS: MAX_TASKS
+        // PASS: OS_DEBUG_VALIDATE_MAX_TASKS
         // PASS: PRIORITIES
         // PASS: Tick Type
         // PASS: Priority Type

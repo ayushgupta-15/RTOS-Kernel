@@ -200,7 +200,7 @@ static void test_runner(void *arg) {
     }
     printf("--------------------------------\n");
 
-    exit(0);
+    exit(test_errors > 0 ? 1 : 0);
 }
 
 int main(void) {

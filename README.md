@@ -1,7 +1,6 @@
 # RTOS Kernel
 
-![Build Status](https://img.shields.io/badge/build-passing-brightgreen)
-![Tests](https://img.shields.io/badge/tests-100%25-brightgreen)
+[![RTOS Kernel CI](https://github.com/ayushgupta-15/RTOS-Kernel/actions/workflows/ci.yml/badge.svg)](https://github.com/ayushgupta-15/RTOS-Kernel/actions/workflows/ci.yml)
 ![Platform](https://img.shields.io/badge/platform-POSIX%20%7C%20ARM%20Cortex--M4-blue)
 
 A strictly priority-based, preemptive Real-Time Operating System kernel written in C. This project features a robust synchronization portfolio, deterministic memory management, and a clean hardware abstraction layer. It natively supports both POSIX (for rapid development and testing) and bare-metal ARM Cortex-M4 architectures.
@@ -28,7 +27,7 @@ The RTOS is designed with a layered abstraction that entirely separates the core
 
 ### Synchronization & IPC
 * **Semaphores**: Binary and Counting
-* **Mutexes**: Recursive locking with Priority Inheritance (to prevent priority inversion)
+* **Mutexes**: Recursive locking with single-level Priority Inheritance (to prevent priority inversion — see [Known Limitations](#known-limitations))
 * **Message Queues**: Ring-buffer backed, fully blocking
 
 ### Timers & Memory
@@ -77,3 +76,10 @@ Dive deeper into the subsystem architectures:
 - [Message Queues](docs/queue.md)
 - [Memory Pool Allocator](docs/mempool.md)
 - [Software Timers](docs/timers.md)
+
+## Known Limitations
+
+Stated explicitly rather than left implied:
+
+- **Priority inheritance is single-level, not transitive.** `os_mutex_lock()` (`src/os_mutex.c`) boosts a mutex's *immediate* owner to the blocked task's priority. If that owner is itself blocked waiting on a *different* mutex held by a lower-priority task, the boost does not chain through to that second owner — a multi-hop priority inversion across nested mutexes is not resolved. This is a reasonable, common scope decision for a small RTOS (many production kernels ship exactly this), but it is a real constraint: don't rely on this kernel to resolve priority inversion across a chain of nested mutex dependencies.
+- **`OS_DEBUG_VALIDATE_MAX_TASKS`** (`include/os_config.h`) is not a system-wide task count limit — the kernel itself has no fixed cap on the number of tasks, semaphores, mutexes, queues, or timers (they're all just structs the caller owns, and the scheduler's ready queues are unbounded intrusive linked lists). It only sizes a scratch buffer inside the `OS_DEBUG`-only `os_scheduler_validate()` duplicate-detection check; past that many concurrently-ready tasks, that specific debug assertion silently stops checking for duplicates (it does not fail or warn). See the comment in `os_config.h` for detail.

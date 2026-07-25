@@ -86,7 +86,7 @@ bool os_scheduler_has_ready_tasks(void) {
 
 #ifdef OS_DEBUG
 void os_scheduler_validate(void) {
-    os_tcb_t *seen_tasks[MAX_TASKS];
+    os_tcb_t *seen_tasks[OS_DEBUG_VALIDATE_MAX_TASKS];
     uint32_t seen_count = 0;
     uint32_t calculated_ready_count = 0;
 
@@ -113,7 +113,7 @@ void os_scheduler_validate(void) {
                 OS_ASSERT(seen_tasks[j] != task);
             }
             
-            if (seen_count < MAX_TASKS) {
+            if (seen_count < OS_DEBUG_VALIDATE_MAX_TASKS) {
                 seen_tasks[seen_count++] = task;
             }
 
